@@ -77,6 +77,9 @@ export function authErrorKey(code: AuthErrorCode | undefined, status?: number): 
     case 'network':
       return 'auth_err_network';
   }
+  // supabase-js gooit offline niet, maar geeft status 0 terug; 502-504 betekent dat
+  // Supabase zelf (tijdelijk) onbereikbaar is, bv. tijdens het herstarten.
+  if (status === 0 || status === 502 || status === 503 || status === 504) return 'auth_err_network';
   if (status === 429) return 'auth_err_rate_limit';
   return 'auth_err_unknown';
 }

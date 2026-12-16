@@ -45,4 +45,9 @@ describe('authErrorKey', () => {
     expect(authErrorKey(undefined, 429)).toBe('auth_err_rate_limit');
     expect(authErrorKey('iets_nieuws', 500)).toBe('auth_err_unknown');
   });
+
+  it('herkent offline en een onbereikbare server als netwerkfout', () => {
+    expect(authErrorKey(undefined, 0)).toBe('auth_err_network');
+    expect(authErrorKey(undefined, 503)).toBe('auth_err_network');
+  });
 });
