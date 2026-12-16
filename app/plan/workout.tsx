@@ -462,6 +462,8 @@ export default function WorkoutSessionScreen() {
                       : getDraft(key, row.previous);
                     return (
                       <View key={row.index} style={{ marginBottom: 8, paddingBottom: 8, borderBottomWidth: row.index < rowCount - 1 ? 1 : 0, borderBottomColor: c.line }}>
+                        {/* minWidth 0: op web houden invoervelden anders hun browserbreedte en
+                            schuift het vinkje buiten de kaart. */}
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <Text style={{ width: 18, textAlign: 'center', fontSize: 13, fontWeight: '800', color: c.dim }}>{row.setNumber}</Text>
                           <TextInput
@@ -471,7 +473,7 @@ export default function WorkoutSessionScreen() {
                             keyboardType="decimal-pad"
                             placeholder="kg"
                             placeholderTextColor={c.dim}
-                            style={{ flex: 1, backgroundColor: c.cardHi, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 14, color: c.text, opacity: row.logged ? 0.75 : 1 }}
+                            style={{ flex: 1, minWidth: 0, backgroundColor: c.cardHi, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 14, color: c.text, opacity: row.logged ? 0.75 : 1 }}
                           />
                           <Text style={{ color: c.dim, fontSize: 12 }}>×</Text>
                           <TextInput
@@ -481,7 +483,7 @@ export default function WorkoutSessionScreen() {
                             keyboardType="number-pad"
                             placeholder="reps"
                             placeholderTextColor={c.dim}
-                            style={{ flex: 1, backgroundColor: c.cardHi, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 14, color: c.text, opacity: row.logged ? 0.75 : 1 }}
+                            style={{ flex: 1, minWidth: 0, backgroundColor: c.cardHi, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, fontSize: 14, color: c.text, opacity: row.logged ? 0.75 : 1 }}
                           />
                           <Check on={!!row.logged} onToggle={() => handleCheckRow(exercise, row)} size={26} />
                         </View>

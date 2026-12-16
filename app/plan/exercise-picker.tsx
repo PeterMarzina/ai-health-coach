@@ -173,12 +173,12 @@ export default function ExercisePicker() {
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7, marginBottom: 8 }}>
           {MUSCLE_GROUPS.map((g) => (
-            <Chip key={g} label={t(MUSCLE_GROUP_LABEL[g])} active={muscleGroup === g} onPress={() => setMuscleGroup(muscleGroup === g ? null : g)} style={{ flex: 0, paddingHorizontal: 14 }} />
+            <Chip key={g} label={t(MUSCLE_GROUP_LABEL[g])} active={muscleGroup === g} onPress={() => setMuscleGroup(muscleGroup === g ? null : g)} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 }} />
           ))}
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7, marginBottom: 16 }}>
           {EQUIPMENT.map((eq) => (
-            <Chip key={eq} label={t(EQUIPMENT_LABEL[eq])} active={equipment === eq} onPress={() => setEquipment(equipment === eq ? null : eq)} style={{ flex: 0, paddingHorizontal: 14 }} />
+            <Chip key={eq} label={t(EQUIPMENT_LABEL[eq])} active={equipment === eq} onPress={() => setEquipment(equipment === eq ? null : eq)} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 }} />
           ))}
         </ScrollView>
 
@@ -189,19 +189,19 @@ export default function ExercisePicker() {
             <Text style={{ fontSize: 12, color: c.sub, fontWeight: '600' }}>{t('muscle_group')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
               {MUSCLE_GROUPS.map((g) => (
-                <Chip key={g} label={t(MUSCLE_GROUP_LABEL[g])} active={customMuscleGroup === g} onPress={() => setCustomMuscleGroup(g)} style={{ flex: 0, paddingHorizontal: 14 }} />
+                <Chip key={g} label={t(MUSCLE_GROUP_LABEL[g])} active={customMuscleGroup === g} onPress={() => setCustomMuscleGroup(g)} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 }} />
               ))}
             </View>
             <Text style={{ fontSize: 12, color: c.sub, fontWeight: '600' }}>{t('category')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
               {TYPES.map((type) => (
-                <Chip key={type} label={t(TYPE_LABEL[type])} active={customType === type} onPress={() => setCustomType(type)} style={{ flex: 0, paddingHorizontal: 14 }} />
+                <Chip key={type} label={t(TYPE_LABEL[type])} active={customType === type} onPress={() => setCustomType(type)} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 }} />
               ))}
             </View>
             <Text style={{ fontSize: 12, color: c.sub, fontWeight: '600' }}>{t('equipment_optional')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
               {EQUIPMENT.map((eq) => (
-                <Chip key={eq} label={t(EQUIPMENT_LABEL[eq])} active={customEquipment === eq} onPress={() => setCustomEquipment(customEquipment === eq ? null : eq)} style={{ flex: 0, paddingHorizontal: 14 }} />
+                <Chip key={eq} label={t(EQUIPMENT_LABEL[eq])} active={customEquipment === eq} onPress={() => setCustomEquipment(customEquipment === eq ? null : eq)} style={{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 }} />
               ))}
             </View>
             <Button label={savingCustom ? t('adding') : t('add_exercise')} onPress={handleCreateCustom} loading={savingCustom} icon="plus" />

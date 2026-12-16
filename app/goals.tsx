@@ -3,12 +3,12 @@
 // via setGoals() uit useSettings() bewaard, zodat andere schermen de nieuwe waarden zien.
 import React from 'react';
 import { useLang, useSettings } from '@/components/store';
-import { NumberForm, NumberField } from '@/components/NumberForm';
+import { NumberForm, NumberField, LoadingScreen } from '@/components/NumberForm';
 import { DEFAULT_GOALS } from '@/constants/data';
 
 export default function Goals() {
   const { t } = useLang();
-  const { goals, setGoals } = useSettings();
+  const { goals, setGoals, settingsLoaded } = useSettings();
 
   const fields: NumberField<keyof typeof DEFAULT_GOALS>[] = [
     { key: 'calories', label: t('goal_calories_label'), unit: 'kcal', hint: '1200–3000' },
@@ -21,5 +21,7 @@ export default function Goals() {
     { key: 'weightTarget', label: t('goal_weight_label'), unit: 'kg', hint: '70–100' },
   ];
 
+  // Pas tonen als de opgeslagen waarden er zijn: het formulier neemt ze één keer over.
+  if (!settingsLoaded) return <LoadingScreen />;
   return <NumberForm title={t('goals')} fields={fields} values={goals} saveLabel={t('goals_save')} onSave={setGoals} />;
 }

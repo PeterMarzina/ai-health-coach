@@ -5,7 +5,7 @@
 // een punt of komma tijdens het typen: "78." wordt parseFloat → 78 → "78", en je
 // kunt nooit 78.5 invullen. Pas bij opslaan wordt de tekst een getal.
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/components/store';
@@ -26,6 +26,16 @@ function sanitize(text: string): string {
   const sep = cleaned.search(/[.,]/);
   if (sep === -1) return cleaned;
   return cleaned.slice(0, sep + 1) + cleaned.slice(sep + 1).replace(/[.,]/g, '');
+}
+
+// Zolang de opgeslagen waarden nog laden (bv. bij direct openen van /goals).
+export function LoadingScreen() {
+  const { c } = useTheme();
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <ActivityIndicator color={c.accent} />
+    </View>
+  );
 }
 
 export function NumberForm<K extends string>({

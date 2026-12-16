@@ -27,13 +27,26 @@ const ThemeContext = createContext<ThemeCtx | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
-  const [mode, setMode] = useState<Mode>(system === 'light' ? 'light' : 'dark');
-  const value = useMemo<ThemeCtx>(() => ({
-    c: mode === 'dark' ? DARK : LIGHT,
-    mode,
-    setMode,
-    toggle: () => setMode((m) => (m === 'dark' ? 'light' : 'dark')),
-  }), [mode]);
+  // Zelf gekozen licht/donker (bewaard, net als de taal); null = volg het systeem.
+  const [chosen, setChosen] = useState<Mode | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem('theme')
+      .then((v) => { if (v === 'light' || v === 'dark') setChosen(v); })
+      .catch(() => {});
+  }, []);
+  const mode: Mode = chosen ?? (system === 'light' ? 'light' : 'dark');
+  const value = useMemo<ThemeCtx>(() => {
+    const setMode = (m: Mode) => {
+      setChosen(m);
+      AsyncStorage.setItem('theme', m).catch(() => {});
+    };
+    return {
+      c: mode === 'dark' ? DARK : LIGHT,
+      mode,
+      setMode,
+      toggle: () => setMode(mode === 'dark' ? 'light' : 'dark'),
+    };
+  }, [mode]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
@@ -60,6 +73,10 @@ type SettingsCtx = {
   // Herlaadt goals/measurements/profiel uit Supabase — nodig nadat de AI-coach
   // via een action tool (bv. adjust_nutrition_targets) server-side iets wijzigde.
   refreshSettings: () => void;
+  // true zodra de opgeslagen doelen/metingen van deze gebruiker binnen zijn. Daarvóór
+  // staan er standaardwaarden in goals/measurements: formulieren mogen die niet tonen
+  // of opslaan, anders overschrijft "Opslaan" de echte doelen met de defaults.
+  settingsLoaded: boolean;
 };
 const SettingsContext = createContext<SettingsCtx | null>(null);
 
@@ -72,19 +89,23 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [fullName, setFullName] = useState<string | null>(null);
   // Wie is er ingelogd? (null = niemand). Nodig om naar de juiste profiel-rij te schrijven.
   const [userId, setUserId] = useState<string | null>(null);
+  // Voor welke gebruiker de profielrij geladen is (zie settingsLoaded).
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   // ── LADEN: haal de opgeslagen doelen/metingen/AI-profiel op uit Supabase ──
   // Leest de 'profiles'-rij van deze gebruiker. Is een veld leeg, dan blijven de defaults staan.
   const loadFromSupabase = useCallback(async (id: string) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('goals, measurements, profile_context, full_name')
       .eq('id', id)
-      .single();
+      .maybeSingle();
+    if (error) return; // bv. offline: niet als geladen markeren
     if (data?.goals) setGoalsState({ ...DEFAULT_GOALS, ...data.goals });
     if (data?.measurements) setMeasurementsState({ ...DEFAULT_MEASUREMENTS, ...data.measurements });
     if (data?.profile_context) setProfileContextState(data.profile_context as AIProfile);
     setFullName(data?.full_name ?? null);
+    setLoadedFor(id);
   }, []);
 
   // Bij opstarten: kijk of er al iemand is ingelogd, en luister naar in-/uitloggen.
@@ -105,6 +126,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         setMeasurementsState(DEFAULT_MEASUREMENTS);
         setProfileContextState(null);
         setFullName(null);
+        setLoadedFor(null);
       }
     });
     return () => sub.subscription.unsubscribe();
@@ -116,14 +138,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   // terug naar wat er echt in Supabase staat — anders lijkt het opgeslagen terwijl
   // het na een herstart weg is.
   const saveProfileField = useCallback(async (patch: { goals: Goals } | { measurements: Measurements }) => {
-    if (!userId) return;
+    if (!userId || loadedFor !== userId) return; // nooit defaults over echte doelen heen schrijven
     const { error } = await supabase.from('profiles').upsert({ id: userId, ...patch, updated_at: new Date() });
     if (error) {
       console.warn('Profiel opslaan mislukt', error);
       Alert.alert(t('save_failed_title'), t('save_failed_msg'));
       loadFromSupabase(userId);
     }
-  }, [userId, t, loadFromSupabase]);
+  }, [userId, loadedFor, t, loadFromSupabase]);
   const setGoals = useCallback((g: Goals) => {
     setGoalsState(g);
     saveProfileField({ goals: g });
@@ -140,9 +162,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     if (userId) loadFromSupabase(userId);
   }, [userId, loadFromSupabase]);
 
+  const settingsLoaded = userId !== null && loadedFor === userId;
   const value = useMemo(
-    () => ({ goals, setGoals, measurements, setMeasurements, profileContext, setProfileContext, fullName, refreshSettings }),
-    [goals, setGoals, measurements, setMeasurements, profileContext, setProfileContext, fullName, refreshSettings]
+    () => ({ goals, setGoals, measurements, setMeasurements, profileContext, setProfileContext, fullName, refreshSettings, settingsLoaded }),
+    [goals, setGoals, measurements, setMeasurements, profileContext, setProfileContext, fullName, refreshSettings, settingsLoaded]
   );
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
