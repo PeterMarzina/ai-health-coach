@@ -6,7 +6,7 @@ import { functionErrorMessage } from '../lib/functionError'
 // RLS-protected `profiles` table until the user's first login/onboarding).
 export const signUp = async (email, password, username) => {
   return supabase.auth.signUp({
-    email,
+    email: email.trim(),
     password,
     options: { data: { username: username.trim().toLowerCase() } },
   })
@@ -19,7 +19,7 @@ export const signUp = async (email, password, username) => {
 export const signIn = async (identifier, password) => {
   const isEmail = identifier.includes('@')
   if (isEmail) {
-    return supabase.auth.signInWithPassword({ email: identifier, password })
+    return supabase.auth.signInWithPassword({ email: identifier.trim(), password })
   }
 
   const { data, error } = await supabase.functions.invoke('username-login', {
@@ -27,12 +27,28 @@ export const signIn = async (identifier, password) => {
   })
   if (error) {
     const message = await functionErrorMessage(error, 'Inloggen mislukt, probeer het later opnieuw.')
-    return { error: { message } }
+    return { error: { message, code: usernameLoginCode(error, message) } }
   }
   return supabase.auth.setSession({
     access_token: data.access_token,
     refresh_token: data.refresh_token,
   })
+}
+
+// De Edge Function geeft alleen een HTTP-status + Nederlandse melding terug; vertaal
+// dat naar dezelfde codes die Supabase Auth zelf gebruikt, zodat het scherm één
+// foutafhandeling heeft (src/lib/authErrors.ts).
+function usernameLoginCode(error, message) {
+  const status = error?.context?.status
+  if (!status) return 'network' // geen antwoord van de server
+  if (status === 429) return 'over_request_rate_limit'
+  if (status === 401) return message.startsWith('Bevestig') ? 'email_not_confirmed' : 'invalid_credentials'
+  return 'unknown'
+}
+
+// Stuurt de bevestigingsmail opnieuw (bv. als hij in de spam belandde).
+export const resendConfirmation = async (email) => {
+  return supabase.auth.resend({ type: 'signup', email: email.trim() })
 }
 
 export const signOut = async () => {
